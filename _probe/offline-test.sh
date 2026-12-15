@@ -15,7 +15,7 @@ docker run -d --name dsh-off --network none \
   -v dsh-off-data:/data \
   -e DSH_LLM_BASE_URL=http://10.0.0.5:8000/v1 \
   -e DSH_LLM_MODEL=deepseek-chat \
-  dsh-harness:0.1.5-rc.1 >/dev/null || exit 1
+  dsh-harness:0.3.0-rc.2 >/dev/null || exit 1
 
 sleep 14
 echo "=== 启动日志（断网）==="

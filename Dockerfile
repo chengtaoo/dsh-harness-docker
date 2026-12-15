@@ -1,6 +1,6 @@
 # DeepSeek Harness (dsh) — licence-gated, offline-deployable image.
 #
-#   build:  docker build -t dsh-harness:0.1.5-rc.1 .
+#   build:  docker build -t dsh-harness:0.3.0-rc.2 .
 #   run:    docker run -d -p 8080:8080 -v dsh-data:/data -v /srv/code:/workspace dsh-harness
 #
 # Layout inside the image:
@@ -17,7 +17,7 @@ ARG NODE_IMAGE=node:24-bookworm-slim
 FROM ${NODE_IMAGE}
 
 # Pinned so a rebuild reproduces the same harness.
-ARG DSH_VERSION=0.1.5-rc.1
+ARG DSH_VERSION=0.3.0-rc.2
 
 LABEL org.opencontainers.image.title="DeepSeek Harness (dsh)" \
       org.opencontainers.image.description="dsh agent harness with a licence gateway, built for offline intranets" \

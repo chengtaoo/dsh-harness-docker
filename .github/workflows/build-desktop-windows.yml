@@ -1,0 +1,59 @@
+name: Build DeepSeek Harness Windows desktop
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout packaging repository
+        uses: actions/checkout@v4
+      - name: Checkout official DeepSeek Harness
+        uses: actions/checkout@v4
+        with:
+          repository: deepseek-ai/deepseek-harness
+          ref: dsh-v0.3.0-rc.2
+          path: dsh-upstream
+      - name: Use Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install locked dependencies
+        working-directory: dsh-upstream
+        run: pnpm install --frozen-lockfile
+      - name: Configure unsigned offline packaging
+        working-directory: dsh-upstream
+        shell: pwsh
+        run: |
+          @'
+          DSH_DESKTOP_APP_ID=com.deepseek.dsh
+          DSH_DESKTOP_AUTO_UPDATE_ENV=test
+          DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN=https://offline.example.com
+          DSH_DESKTOP_MANDATORY_UPDATE_CONFIG={"allowedAuthOrigins":["https://offline.example.com"]}
+          DSH_DESKTOP_WINDOWS_COMPRESSION_LEVEL=3
+          '@ | Set-Content apps/desktop/.env.windows -Encoding utf8
+      - name: Build unsigned installer and directory
+        working-directory: dsh-upstream
+        env:
+          DSH_DESKTOP_UNSIGNED: '1'
+        run: |
+          pnpm run package:desktop:win:x64:unsigned
+          pnpm run package:desktop:win:x64:dir
+      - name: Copy artifacts and checksums
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:GITHUB_WORKSPACE 'desktop/artifacts'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item 'dsh-upstream/apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*' $out -Recurse -Force
+          Get-ChildItem $out -File | ForEach-Object {
+            (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name | Set-Content ($_.FullName + '.sha256') -Encoding ascii
+          }
+      - name: Upload offline desktop package
+        uses: actions/upload-artifact@v4
+        with:
+          name: deepseek-harness-win-x64-0.3.0-rc.2-offline
+          path: desktop/artifacts
+          if-no-files-found: error

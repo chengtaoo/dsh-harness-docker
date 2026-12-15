@@ -14,8 +14,8 @@
 services:
   dsh:
     # 本地已构建的镜像。改用 Docker Hub 上的公开镜像时，在 .env 里设：
-    #   DSH_IMAGE=dockertest416/dsh-harness:0.1.5-rc.1
-    image: "${DSH_IMAGE:-dsh-harness:0.1.5-rc.1}"
+    #   DSH_IMAGE=dockertest416/dsh-harness:0.3.0-rc.2
+    image: "${DSH_IMAGE:-dsh-harness:0.3.0-rc.2}"
     container_name: dsh
     restart: unless-stopped
 

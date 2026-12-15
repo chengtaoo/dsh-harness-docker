@@ -2,7 +2,7 @@
 # 构建镜像并导出为可离线分发的 tar 包。
 #
 #   ./build.sh                     # 使用 Dockerfile 中的默认 dsh 版本
-#   ./build.sh 0.1.5-rc.1          # 指定 dsh 版本
+#   ./build.sh 0.3.0-rc.2          # 指定 dsh 版本
 #
 # 产物：dist/dsh-harness-<版本>.tar.gz  与同名 .sha256 校验文件
 # 目标服务器：docker load -i dsh-harness-<版本>.tar.gz
@@ -10,7 +10,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-DSH_VERSION="${1:-0.1.5-rc.1}"
+DSH_VERSION="${1:-0.3.0-rc.2}"
 IMAGE="dsh-harness:${DSH_VERSION}"
 OUT_DIR="dist"
 TARBALL="${OUT_DIR}/dsh-harness-${DSH_VERSION}.tar.gz"

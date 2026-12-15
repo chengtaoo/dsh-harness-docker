@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 LABEL="配置持久化"
 echo "### 构建镜像"
-docker build -q -t dsh-harness:0.1.5-rc.1 -t dsh-harness:latest . >/dev/null || exit 1
+docker build -q -t dsh-harness:0.3.0-rc.2 -t dsh-harness:latest . >/dev/null || exit 1
 
 echo "### 全新启动"
 docker compose down -v >/dev/null 2>&1

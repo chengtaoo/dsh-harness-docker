@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 
 echo "############ 构建最终镜像 ############"
-docker build -q -t dsh-harness:0.1.5-rc.1 -t dsh-harness:latest . >/dev/null || exit 1
+docker build -q -t dsh-harness:0.3.0-rc.2 -t dsh-harness:latest . >/dev/null || exit 1
 echo "built."
 
 echo
