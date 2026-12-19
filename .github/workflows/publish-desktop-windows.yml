@@ -1,0 +1,56 @@
+name: Draft Windows desktop release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows build run on main
+        required: true
+        type: string
+      revision:
+        description: Offline packaging revision
+        required: true
+        default: '1'
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
+      BUILD: ${{ inputs.run_id }}
+      REV: ${{ inputs.revision }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify build provenance and download artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^[0-9]+$ && "$REV" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$BUILD" > run.json
+          jq -e --arg repo "$GH_REPO" '.path == ".github/workflows/build-desktop-windows.yml" and
+            .event == "workflow_dispatch" and .head_repository.full_name == $repo and
+            .head_branch == "main" and .conclusion == "success"' run.json
+          sha=$(jq -r .head_sha run.json)
+          gh api "repos/$GH_REPO/contents/desktop/SOURCE.json?ref=$sha" --jq .content | base64 -d > source.json
+          gh run download "$BUILD" -n dsh-win-x64-offline -D files
+      - name: Verify checksums and create a draft for manual publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(jq -r .head_sha run.json)
+          version=$(jq -r '.tag | sub("^dsh-v"; "")' source.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          cd files
+          zip="DSH-$version-win-x64-offline.zip"
+          exe="deepseek-harness-$version-win-x64-unsigned.exe"
+          diff -u <(sha256sum "$exe" "$zip" | sort) <(tr -d '\r' < SHA256SUMS.txt | sort)
+          unzip -tq "$zip"
+          gh release create "desktop-v$version-offline.$REV" --draft --prerelease --target "$sha" \
+            --title "DeepSeek Harness $version · Windows x64 离线桌面版（社区构建）" \
+            --notes "Windows x64 · https://github.com/$GH_REPO/actions/runs/$BUILD" \
+            "$zip" "$exe" SHA256SUMS.txt
