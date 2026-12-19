@@ -35,6 +35,7 @@ try {
   $desktop = Get-Item "$base/win-unpacked/DeepSeek Harness.exe"
   $null = Get-Item "$base/win-unpacked/resources/app.asar"
   if (Test-Path "$base/win-unpacked/resources/app-update.yml") { throw 'Unexpected updater configuration' }
+  node "$PSScriptRoot/test-chat.mjs" $desktop.DirectoryName
   New-Item $OutputDir -ItemType Directory | Out-Null
   Copy-Item -LiteralPath $installer.FullName -Destination $OutputDir
   $zip = Join-Path $OutputDir "DSH-$version-win-x64-offline.zip"
