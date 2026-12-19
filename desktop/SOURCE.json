@@ -1,7 +1,7 @@
 {
   "upstream": "https://github.com/deepseek-ai/deepseek-harness.git",
-  "tag": "dsh-v0.3.0-rc.2",
-  "commit": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+  "tag": "dsh-v0.3.0-rc.4",
+  "commit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
   "target": "win-x64",
   "mode": "unsigned-offline"
 }

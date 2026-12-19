@@ -1,5 +1,6 @@
 # 构建产物：镜像包通过 Docker 仓库分发，不入库（单个约 190MB）
 dist/
+desktop/artifacts/
 
 # 本地部署数据
 data/

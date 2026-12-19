@@ -1,38 +1,18 @@
-# DeepSeek Harness Windows offline desktop build
+# Windows 11 x64 离线桌面版
 
-This directory adds a reproducible Windows x64 desktop build lane to the existing
-Docker wrapper. The desktop application itself is built from the official
-DeepSeek Harness source; this repository does not reimplement or replace the
-official Electron shell.
+使用 [DeepSeek Harness 0.3.0-rc.4](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.4) 的 Electron 桌面程序和内置 Host。这是社区构建的未签名预发布版。Windows 可能提示未知发布者。请按所在单位策略检查来源和 SHA-256。
 
-Pinned upstream release: `dsh-v0.3.0-rc.2` (commit
-`3c8592f5417a5cb74e52832ac656260f3a3b58ee`).
+## 运行
 
-## Build on a connected Windows x64 machine
+从 [Releases](https://github.com/chengtaoo/dsh-harness-docker/releases) 下载一个附件和 SHA256SUMS.txt。用 `Get-FileHash .\文件名 -Algorithm SHA256` 比对。源码 ZIP 不包含可执行程序。
 
-Use PowerShell 7, Node 24, Git, Python, Visual C++ Build Tools, Windows SDK,
-.NET SDK and `tar`. Run:
+- 免安装版 `DSH-0.3.0-rc.4-win-x64-offline.zip`。完整解压到较短的本地路径，双击 `win-unpacked\DeepSeek Harness.exe`。保留旁边的文件和 resources 目录。配置和会话仍写入用户目录。
+- 安装版 `deepseek-harness-0.3.0-rc.4-win-x64-unsigned.exe`。双击安装，完成后从开始菜单启动。已有同名桌面程序请优先用单独的 Windows 测试账号试用，避免共用配置和快捷方式。
 
-```powershell
-.\desktop\build-windows.ps1
-```
+无需安装 Docker、Node 或开发工具。设置中添加自定义 OpenAI 兼容模型，填内网服务给出的 API 基址（通常以 /v1 结尾）、模型 ID 和密钥，保存并选用后发一条消息。不要向仓库提交密钥。模型权重、网络搜索、在线登录、扩展下载和第三方服务不随包提供。离线版不配置在线更新，未禁止所有出站请求。需要严格隔离时使用内网网络策略。
 
-The script checks out the pinned upstream tag, installs the locked dependency
-graph, and creates both the unsigned NSIS installer and an unpacked directory.
-The resulting files are under `desktop\artifacts\` and include SHA-256 files.
+## 联网构建
 
-The installer contains Electron, the bundled dsh runtime, pnpm and native
-helpers. After copying the installer to an isolated Windows machine, no npm,
-GitHub or other Internet access is needed for installation or application
-startup. Model providers, API endpoints and plugins still need whatever
-internal services they depend on.
+在 Windows x64 上使用 PowerShell 7.3+、Git、Node 24.24.0、Corepack、Python、tar、VS 2022 C++ x64 工具、Windows SDK 和 .NET 10 SDK。仓库根目录执行 `./desktop/build-windows.ps1`，或手动运行 [Windows 工作流](https://github.com/chengtaoo/dsh-harness-docker/actions/workflows/build-desktop-windows.yml)。可用 -SourceDir 指定专用上游目录，-OutputDir 指定尚不存在的输出目录。默认输出 desktop/artifacts。
 
-## Offline installation
-
-Run the generated `deepseek-harness-*-win-x64-unsigned.exe` as an administrator
-or for the current user, then launch DeepSeek Harness from the Start menu. Keep
-the adjacent `.sha256` file and verify it before transfer. The unpacked
-directory is useful for portable testing and troubleshooting.
-
-Unsigned builds are intended for this private/intranet distribution and may
-trigger Windows SmartScreen. They are not an official DeepSeek-signed release.
+SOURCE.json 固定上游提交。offline.patch 让未签名 Windows 构建使用本地配置，单独设置应用 ID，省略远程强制更新策略。一次打包同时产生安装器和可解压程序目录。上游会重新解析部分运行时依赖，重建的哈希可能不同。

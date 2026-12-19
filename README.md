@@ -1,4 +1,6 @@
-# DeepSeek Harness 内网多用户部署方案
+# DeepSeek Harness Windows 离线桌面版与 Docker 多用户部署
+
+**Windows 11 x64** 请看 [桌面版说明](desktop/README.md)。下载 [Release 附件](https://github.com/chengtaoo/dsh-harness-docker/releases) 中的离线 ZIP，完整解压后双击 `win-unpacked\DeepSeek Harness.exe`。桌面版基于 `0.3.0-rc.4`，独立运行，无需 Docker。下文为服务器版说明。
 
 > **非官方项目**。这是社区对 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（`dsh`）的第三方容器化封装，
 > 由使用者自行维护，**与 DeepSeek AI 无隶属或背书关系**。`dsh` 本身采用 MIT 许可证，本项目在其之上增加了授权网关与多用户隔离。
