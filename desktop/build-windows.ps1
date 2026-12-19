@@ -18,13 +18,13 @@ if (!(Test-Path "$SourceDir/.git")) {
 Push-Location $SourceDir
 try {
   if ((git rev-parse HEAD) -ne $pin.commit) { throw 'Wrong source commit' }
-  $patch = Join-Path $PSScriptRoot offline.patch
+  $patch = @("$PSScriptRoot/offline.patch","$PSScriptRoot/windows-json.patch")
   if (!(git status --porcelain)) {
-    git apply --check $patch
-    git apply $patch
+    git apply --check @patch
+    git apply @patch
   } else {
-    git apply --reverse --check $patch
-    if ((git status --porcelain | Measure-Object).Count -ne 3) { throw 'Use a dedicated source checkout' }
+    git apply --reverse --check @patch
+    if ((git status --porcelain | Measure-Object).Count -ne 8) { throw 'Use a dedicated source checkout' }
   }
   $version = (Get-Content apps/desktop/package.json -Raw | ConvertFrom-Json).version
   if ("dsh-v$version" -ne $pin.tag) { throw 'Version mismatch' }
